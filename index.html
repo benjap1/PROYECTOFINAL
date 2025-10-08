@@ -1,0 +1,739 @@
+<script type="text/javascript">
+        var gk_isXlsx = false;
+        var gk_xlsxFileLookup = {};
+        var gk_fileData = {};
+        function filledCell(cell) {
+          return cell !== '' && cell != null;
+        }
+        function loadFileData(filename) {
+        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+            try {
+                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+                var firstSheetName = workbook.SheetNames[0];
+                var worksheet = workbook.Sheets[firstSheetName];
+
+                // Convert sheet to JSON to filter blank rows
+                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+                // Filter out blank rows (rows where all cells are empty, null, or undefined)
+                var filteredData = jsonData.filter(row => row.some(filledCell));
+
+                // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
+                var headerRowIndex = filteredData.findIndex((row, index) =>
+                  row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+                );
+                // Fallback
+                if (headerRowIndex === -1 || headerRowIndex > 25) {
+                  headerRowIndex = 0;
+                }
+
+                // Convert filtered JSON back to CSV
+                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
+                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+                return csv;
+            } catch (e) {
+                console.error(e);
+                return "";
+            }
+        }
+        return gk_fileData[filename] || "";
+        }
+        </script><!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Strokes - Página Oficial</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" integrity="sha512-z3gLpd7yknf1YoNbCzqRKc4qyor8gaKU1qmn+CShxbuBusANI9QpRohGBreCFkKxLhei6S9CQXFEbbKuqLg0DA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <style>
+        body {
+            background-color: #121212; /* Negro profundo, urbano */
+            color: #F4F4F9; /* Blanco roto suave */
+            font-family: 'Times New Roman', Times, serif;
+        }
+        .hero-bg {
+            background-size: cover;
+            background-position: center;
+            animation: bgShift 12s ease-in-out infinite; /* Más rápido */
+        }
+
+        /* Nuevos @keyframes para interactividad */
+        @keyframes bgShift {
+            0% { background-position: 50% 50%; }
+            50% { background-position: 52% 50%; }
+            100% { background-position: 50% 50%; }
+        }
+
+        @keyframes neonFlicker {
+            0%, 100% { text-shadow: 0 0 5px #E63946, 0 0 10px #E63946; }
+            50% { text-shadow: 0 0 2px #E63946, 0 0 5px #E63946; }
+        }
+
+        @keyframes pulseIcon {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.03); } /* Pulso sutil */
+            100% { transform: scale(1); }
+        }
+
+        @keyframes glow {
+            0% { box-shadow: 0 0 0 rgba(230, 57, 70, 0); }
+            50% { box-shadow: 0 0 8px rgba(230, 57, 70, 0.6); }
+            100% { box-shadow: 0 0 0 rgba(230, 57, 70, 0); }
+        }
+
+        @keyframes scaleTooltip {
+            from {
+                opacity: 0;
+                transform: translate(-50%, 5px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translate(-50%, 0) scale(1);
+            }
+        }
+
+        @keyframes bounceCard {
+            0% { transform: translateY(0); }
+            50% { transform: translateY(-5px); } /* Rebote sutil */
+            100% { transform: translateY(0); }
+        }
+
+        @keyframes cursorBlink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        /* Animaciones sutiles ajustadas */
+        @keyframes vibrate {
+            0% { transform: translateX(0); }
+            50% { transform: translateX(-1px) rotate(0.5deg); }
+            100% { transform: translateX(0); }
+        }
+
+        @keyframes bounce {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes rotateIcon {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(5deg); }
+        }
+
+        @keyframes slideUpTooltip {
+            from {
+                opacity: 0;
+                transform: translate(-50%, 5px);
+            }
+            to {
+                opacity: 1;
+                transform: translate(-50%, 0);
+            }
+        }
+
+        @keyframes lift {
+            from {
+                opacity: 0;
+                transform: translateY(20px) scale(0.98);
+                box-shadow: 0 0 0 rgba(0, 0, 0, 0);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+                box-shadow: 0 2px 8px rgba(230, 57, 70, 0.2); /* Sombra con rojo vibrante */
+            }
+        }
+
+        @keyframes flipCard {
+            0% { transform: perspective(600px) rotateY(0deg); }
+            100% { transform: perspective(600px) rotateY(5deg); }
+        }
+
+        @keyframes writeLetter {
+            from { opacity: 0; transform: translateX(-5px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes fadeInFooter {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Clases para animaciones */
+        .animate-fadeIn {
+            animation: fadeIn 0.6s ease-out forwards;
+        }
+
+        .animate-slideUp {
+            animation: slideUp 0.8s ease-out forwards;
+        }
+
+        .animate-click {
+            animation: clickPulse 0.2s ease;
+        }
+
+        .animate-titlePulse {
+            animation: titlePulse 0.5s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes clickPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes titlePulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
+
+        .hero-title {
+            animation: neonFlicker 1.5s ease-in-out infinite; /* Efecto neón */
+        }
+
+        .hero-button {
+            background-color: #E63946; /* Rojo vibrante */
+            transition: background-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+            position: relative;
+        }
+
+        .hero-button:hover {
+            background-color: #FF6B6B; /* Rojo claro */
+            animation: bounce 0.2s ease;
+            box-shadow: 0 0 8px rgba(230, 57, 70, 0.6); /* Borde pulsante */
+        }
+
+        .card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+            opacity: 0;
+            background-color: #2D2D2D; /* Gris oscuro */
+            will-change: transform, opacity, box-shadow;
+            border: 1px solid transparent; /* Para borde dinámico */
+        }
+
+        .card.visible {
+            animation: lift 0.6s ease-out forwards;
+        }
+
+        .card:hover {
+            transform: perspective(600px) rotateY(5deg);
+            box-shadow: 0 2px 8px rgba(230, 57, 70, 0.4);
+            background-color: #3A1C1C; /* Tono rojizo al hover */
+            animation: bounceCard 0.3s ease;
+        }
+
+        /* Bordes dinámicos por integrante */
+        .card.julian:hover { border-color: #E63946; }
+        .card.nick:hover { border-color: #457B9D; }
+        .card.albert:hover { border-color: #F1C40F; }
+        .card.nikolai:hover { border-color: #2A9D8F; }
+        .card.fabrizio:hover { border-color: #7209B7; }
+
+        .card:nth-child(1) { animation-delay: 0.05s; }
+        .card:nth-child(2) { animation-delay: 0.1s; }
+        .card:nth-child(3) { animation-delay: 0.15s; }
+        .card:nth-child(4) { animation-delay: 0.2s; }
+        .card:nth-child(5) { animation-delay: 0.25s; }
+
+        .member-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            transition: transform 0.2s ease, color 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+            opacity: 0;
+            display: block;
+            text-align: center;
+            position: relative;
+            will-change: transform, opacity;
+            animation: pulseIcon 1.5s ease-in-out infinite; /* Pulso rítmico */
+        }
+
+        .member-icon.visible {
+            animation: lift 0.6s ease-out forwards, pulseIcon 1.5s ease-in-out infinite;
+        }
+
+        .member-icon:hover {
+            transform: scale(1.05) rotate(5deg);
+            animation: rotateIcon 0.2s ease forwards;
+        }
+
+        /* Colores por integrante */
+        .icon-julian {
+            color: #E63946; /* Rojo vibrante */
+        }
+        .icon-julian:hover {
+            color: #FF6B6B; /* Rojo claro */
+            box-shadow: 0 0 8px rgba(230, 57, 70, 0.6); /* Brillo */
+        }
+
+        .icon-nick {
+            color: #457B9D; /* Azul eléctrico */
+        }
+        .icon-nick:hover {
+            color: #60A5FA; /* Azul claro */
+            box-shadow: 0 0 8px rgba(69, 123, 157, 0.6);
+        }
+
+        .icon-albert {
+            color: #F1C40F; /* Amarillo mostaza */
+        }
+        .icon-albert:hover {
+            color: #F4D03F; /* Amarillo claro */
+            box-shadow: 0 0 8px rgba(241, 196, 15, 0.6);
+        }
+
+        .icon-nikolai {
+            color: #2A9D8F; /* Verde oscuro */
+        }
+        .icon-nikolai:hover {
+            color: #4ECDC4; /* Verde claro */
+            box-shadow: 0 0 8px rgba(42, 157, 143, 0.6);
+        }
+
+        .icon-fabrizio {
+            color: #7209B7; /* Púrpura neón */
+        }
+        .icon-fabrizio:hover {
+            color: #9B59B6; /* Púrpura claro */
+            box-shadow: 0 0 8px rgba(114, 9, 183, 0.6);
+        }
+
+        /* Tooltips con bordes dinámicos */
+        .tooltip {
+            visibility: hidden;
+            opacity: 0;
+            background-color: #2D2D2D;
+            color: #F4F4F9;
+            text-align: center;
+            padding: 5px 10px;
+            border-radius: 4px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.9rem;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            white-space: nowrap;
+            border: 1px solid transparent;
+        }
+
+        .member-icon:hover .tooltip {
+            visibility: visible;
+            opacity: 1;
+            animation: scaleTooltip 0.2s ease forwards;
+        }
+
+        .icon-julian .tooltip { border-color: #E63946; }
+        .icon-nick .tooltip { border-color: #457B9D; }
+        .icon-albert .tooltip { border-color: #F1C40F; }
+        .icon-nikolai .tooltip { border-color: #2A9D8F; }
+        .icon-fabrizio .tooltip { border-color: #7209B7; }
+
+        .nav-link {
+            transition: color 0.15s ease, transform 0.15s ease, text-shadow 0.15s ease;
+            position: relative;
+        }
+
+        .nav-link:hover {
+            color: #FF6B6B;
+            transform: translateY(-1px);
+            animation: glow 0.5s ease-in-out;
+        }
+
+        .nav-link.active {
+            color: #E63946;
+            font-weight: bold;
+        }
+
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 50%;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(to right, #E63946, #FF6B6B); /* Gradiente dinámico */
+            transition: width 0.2s ease, left 0.2s ease;
+        }
+
+        .nav-link.active:hover::after {
+            width: 100%;
+            left: 0;
+        }
+
+        /* Animación de títulos con cursor */
+        .section-title {
+            display: inline-block;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '|';
+            position: absolute;
+            right: -10px;
+            animation: cursorBlink 0.7s step-end infinite;
+        }
+
+        .section-title span {
+            display: inline-block;
+            opacity: 0;
+            animation: writeLetter 0.2s ease forwards;
+        }
+
+        .section-title span:nth-child(1) { animation-delay: 0.05s; }
+        .section-title span:nth-child(2) { animation-delay: 0.1s; }
+        .section-title span:nth-child(3) { animation-delay: 0.15s; }
+        .section-title span:nth-child(4) { animation-delay: 0.2s; }
+        .section-title span:nth-child(5) { animation-delay: 0.25s; }
+        .section-title span:nth-child(6) { animation-delay: 0.3s; }
+        .section-title span:nth-child(7) { animation-delay: 0.35s; }
+        .section-title span:nth-child(8) { animation-delay: 0.4s; }
+        .section-title span:nth-child(9) { animation-delay: 0.45s; }
+        .section-title span:nth-child(10) { animation-delay: 0.5s; }
+
+        /* Footer interactivo */
+        footer {
+            animation: fadeInFooter 0.5s ease-out forwards;
+            transition: color 0.2s ease, text-shadow 0.2s ease;
+        }
+
+        footer:hover {
+            color: #FF6B6B;
+            text-shadow: 0 0 5px rgba(230, 57, 70, 0.6);
+        }
+
+        /* Navegación scrolled */
+        nav.scrolled {
+            background-color: rgba(29, 53, 87, 0.95); /* Azul oscuro */
+            backdrop-filter: blur(5px);
+            box-shadow: 0 2px 8px rgba(230, 57, 70, 0.4);
+        }
+
+        /* Media queries */
+        @media (max-width: 768px) {
+            .grid-cols-1-md-2-lg-3 {
+                grid-template-columns: repeat(1, minmax(0, 1fr));
+            }
+
+            .hero-bg {
+                height: 50vh;
+                animation: none;
+            }
+
+            h2 {
+                font-size: 2rem;
+            }
+
+            p {
+                font-size: 1rem;
+            }
+
+            .nav-link {
+                font-size: 0.9rem;
+                padding: 0 8px;
+            }
+
+            .card {
+                animation-delay: 0s !important;
+                transform: none !important;
+            }
+
+            .card:hover {
+                transform: perspective(600px) rotateY(3deg) !important;
+            }
+
+            .member-icon {
+                font-size: 2rem;
+            }
+
+            .tooltip {
+                font-size: 0.8rem;
+            }
+
+            .hero-title {
+                animation: neonFlicker 2s ease-in-out infinite; /* Más lento en móviles */
+            }
+        }
+
+        @media (min-width: 769px) and (max-width: 1024px) {
+            .grid-cols-1-md-2-lg-3 {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .card:nth-child(3) { animation-delay: 0.1s; }
+            .card:nth-child(4) { animation-delay: 0.15s; }
+            .card:nth-child(5) { animation-delay: 0.2s; }
+        }
+
+        @media (min-width: 1025px) {
+            .grid-cols-1-md-2-lg-3 {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="p-4 fixed w-full top-0 z-10">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold">The Strokes</h1>
+            <ul class="flex space-x-6">
+                <li><a href="#home" class="nav-link">Inicio</a></li>
+                <li><a href="#about" class="nav-link">Sobre</a></li>
+                <li><a href="#members" class="nav-link">Integrantes</a></li>
+                <li><a href="#discography" class="nav-link">Discografía</a></li>
+                <li><a href="#hits" class="nav-link">Canciones Famosas</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero-bg h-screen flex items-center justify-center">
+        <div class="text-center animate-slideUp">
+            <h2 class="text-5xl font-bold mb-4 hero-title">The Strokes</h2>
+            <p class="text-xl mb-6">La banda que redefinió el rock del siglo XXI</p>
+            <a href="#about" class="hero-button text-white px-6 py-3 rounded">Conoce Más</a>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-16 section" style="background-color: #1D3557;">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold mb-8 text-center section-title"><span>S</span><span>o</span><span>b</span><span>r</span><span>e</span> <span>T</span><span>h</span><span>e</span> <span>S</span><span>t</span><span>r</span><span>o</span><span>k</span><span>e</span><span>s</span></h2>
+            <p class="text-lg mb-4">
+                The Strokes es una banda de rock estadounidense formada en Nueva York en 1998. Compuesta por Julian Casablancas (voz), Nick Valensi (guitarra), Albert Hammond Jr. (guitarra), Nikolai Fraiture (bajo) y Fabrizio Moretti (batería), la banda se convirtió en un ícono del garage rock revival de principios de los 2000 con su álbum debut, <em>Is This It</em>.
+            </p>
+            <p class="text-lg">
+                Su sonido crudo, influenciado por bandas como The Velvet Underground y Television, combinado con una actitud desenfadada, los catapultó a la fama. Han lanzado seis álbumes de estudio, con éxitos como "Last Nite", "Reptilia" y "You Only Live Once".
+            </p>
+        </div>
+    </section>
+
+    <!-- Members Section -->
+    <section id="members" class="py-16 section" style="background-color: #1D3557;">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold mb-8 text-center section-title"><span>I</span><span>n</span><span>t</span><span>e</span><span>g</span><span>r</span><span>a</span><span>n</span><span>t</span><span>e</span><span>s</span> <span>d</span><span>e</span><span>l</span> <span>G</span><span>r</span><span>u</span><span>p</span><span>o</span></h2>
+            <div class="grid grid-cols-1-md-2-lg-3 gap-6">
+                <div class="p-4 rounded card julian">
+                    <i class="fas fa-microphone member-icon icon-julian"><span class="tooltip">Vocalista</span></i>
+                    <h3 class="text-xl font-bold">Julian Casablancas (Voz)</h3>
+                    <p>Líder y vocalista principal, nacido en 1978 en Nueva York. Fundador de la banda, conocido por su voz distintiva y letras introspectivas. También ha lanzado música solista y proyectos como The Voidz.</p>
+                </div>
+                <div class="p-4 rounded card nick">
+                    <i class="fas fa-guitar member-icon icon-nick"><span class="tooltip">Guitarrista Principal</span></i>
+                    <h3 class="text-xl font-bold">Nick Valensi (Guitarra)</h3>
+                    <p>Guitarrista principal, nacido en 1981 en Nueva York. Su estilo preciso y melódico es clave en el sonido de la banda. Ha colaborado en proyectos externos y es conocido por su técnica en vivo.</p>
+                </div>
+                <div class="p-4 rounded card albert">
+                    <i class="fas fa-guitar member-icon icon-albert"><span class="tooltip">Guitarrista Rítmico</span></i>
+                    <h3 class="text-xl font-bold">Albert Hammond Jr. (Guitarra)</h3>
+                    <p>Guitarrista rítmico, nacido en 1980 en Los Ángeles. Hijo del músico Albert Hammond, aporta riffs icónicos. Ha tenido una carrera solista exitosa con varios álbumes.</p>
+                </div>
+                <div class="p-4 rounded card nikolai">
+                    <i class="fas fa-guitar-electric member-icon icon-nikolai"><span class="tooltip">Bajista</span></i>
+                    <h3 class="text-xl font-bold">Nikolai Fraiture (Bajo)</h3>
+                    <p>Bajista, nacido en 1978 en Nueva York. Proporciona la base rítmica sólida. Amigo de infancia de Casablancas, también ha explorado proyectos como Summer Moon.</p>
+                </div>
+                <div class="p-4 rounded card fabrizio">
+                    <i class="fas fa-drum member-icon icon-fabrizio"><span class="tooltip">Baterista</span></i>
+                    <h3 class="text-xl font-bold">Fabrizio Moretti (Batería)</h3>
+                    <p>Baterista, nacido en 1980 en Río de Janeiro, Brasil. Su batería enérgica define el pulso garage rock. Ha estado involucrado en bandas como Little Joy y tiene intereses en el arte.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Discography Section -->
+    <section id="discography" class="py-16 section" style="background-color: #1D3557;">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold mb-8 text-center section-title"><span>D</span><span>i</span><span>s</span><span>c</span><span>o</span><span>g</span><span>r</span><span>a</span><span>f</span><span>í</span><span>a</span></h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="p-4 rounded card">
+                    <h3 class="text-xl font-bold">Is This It (2001)</h3>
+                    <p>El álbum debut que definió una era con éxitos como "Last Nite" y "Someday".</p>
+                </div>
+                <div class="p-4 rounded card">
+                    <h3 class="text-xl font-bold">Room on Fire (2003)</h3>
+                    <p>Con canciones como "Reptilia" y "12:51", consolidaron su estilo único.</p>
+                </div>
+                <div class="p-4 rounded card">
+                    <h3 class="text-xl font-bold">The New Abnormal (2020)</h3>
+                    <p>Un regreso triunfal con un sonido más maduro y temas como "Bad Decisions".</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Top Hits Section -->
+    <section id="hits" class="py-16 section" style="background-color: #1D3557;">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold mb-8 text-center section-title"><span>C</span><span>a</span><span>n</span><span>c</span><span>i</span><span>o</span><span>n</span><span>e</span><span>s</span> <span>M</span><span>á</span><span>s</span> <span>F</span><span>a</span><span>m</span><span>o</span><span>s</span><span>a</span><span>s</span></h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="p-4 rounded card">
+                    <h3 class="text-xl font-bold">"Last Nite" (2001)</h3>
+                    <p>Un himno del rock alternativo que lanzó a The Strokes a la fama mundial, con su riff pegajoso y energía cruda.</p>
+                </div>
+                <div class="p-4 rounded card">
+                    <h3 class="text-xl font-bold">"Reptilia" (2003)</h3>
+                    <p>Con su icónica línea de guitarra y ritmo frenético, es una de las canciones más reconocibles de la banda.</p>
+                </div>
+                <div class="p-4 rounded card">
+                    <h3 class="text-xl font-bold">"You Only Live Once" (2006)</h3>
+                    <p>Una mezcla de melancolía y optimismo, esta canción captura la esencia del sonido maduro de The Strokes.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-4 text-center" style="background-color: #121212;">
+        <p>&copy; 2025 The Strokes Fan Page. Todos los derechos reservados.</p>
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+        // Cargar imagen dinámica
+        function loadHeroImage() {
+            const imageUrl = `https://source.unsplash.com/random/1920x1080/?the+strokes`;
+            document.getElementById('home').style.backgroundImage = `url(${imageUrl})`;
+        }
+
+        loadHeroImage();
+
+        // Intersection Observer
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const cards = entry.target.querySelectorAll('.card');
+                    const memberIcons = entry.target.querySelectorAll('.member-icon');
+                    const title = entry.target.querySelector('.section-title');
+                    cards.forEach(card => card.classList.add('visible'));
+                    memberIcons.forEach(icon => icon.classList.add('visible'));
+                    if (title) {
+                        title.classList.add('animate-titlePulse');
+                        title.querySelectorAll('span').forEach((span, index) => {
+                            span.style.animationDelay = `${0.05 * (index + 1)}s`;
+                        });
+                    }
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.section, #home').forEach(section => {
+            observer.observe(section);
+        });
+
+        // Navegación
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', function(event) {
+                event.preventDefault();
+                this.classList.add('animate-click');
+                setTimeout(() => this.classList.remove('animate-click'), 200);
+                document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                this.classList.add('active');
+                const targetId = this.getAttribute('href');
+                const targetElement = document.querySelector(targetId);
+
+                if (targetElement) {
+                    targetElement.style.opacity = '0';
+                    targetElement.classList.remove('animate-fadeIn');
+                    setTimeout(() => {
+                        targetElement.classList.add('animate-fadeIn');
+                        targetElement.style.opacity = '1';
+                    }, 50);
+
+                    const cards = targetElement.querySelectorAll('.card');
+                    const memberIcons = targetElement.querySelectorAll('.member-icon');
+                    const title = entry.target.querySelector('.section-title');
+                    cards.forEach(card => {
+                        card.classList.remove('visible');
+                        setTimeout(() => card.classList.add('visible'), 100);
+                    });
+                    memberIcons.forEach(icon => {
+                        card.classList.remove('visible');
+                        setTimeout(() => card.classList.add('visible'), 100);
+                    });
+                    if (title) {
+                        title.classList.remove('animate-titlePulse');
+                        setTimeout(() => title.classList.add('animate-titlePulse'), 100);
+                    }
+
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 60,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+
+        // Scroll para navegación
+        window.addEventListener('scroll', () => {
+            const nav = document.querySelector('nav');
+            const navLinks = document.querySelectorAll('.nav-link');
+            let currentSection = '';
+
+            if (window.scrollY > 50) {
+                nav.classList.add('scrolled');
+            } else {
+                nav.classList.remove('scrolled');
+            }
+
+            document.querySelectorAll('.section, #home').forEach(section => {
+                const sectionTop = section.offsetTop - 60;
+                if (window.scrollY >= sectionTop - 100) {
+                    currentSection = section.getAttribute('id');
+                }
+            });
+
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === `#${currentSection}`) {
+                    link.classList.add('active');
+                }
+            });
+        });
+
+        // Interactividad en tarjetas
+        document.querySelectorAll('.card').forEach(card => {
+            card.addEventListener('click', () => {
+                card.classList.add('animate-bounceCard');
+                setTimeout(() => card.classList.remove('animate-bounceCard'), 300);
+            });
+        });
+
+        // Inicialización
+        document.querySelector('.nav-link[href="#home"]').classList.add('active');
+        document.querySelectorAll('.card, .member-icon').forEach(el => {
+            el.classList.add('visible');
+        });
+        document.querySelectorAll('.section-title').forEach(title => {
+            title.classList.add('animate-titlePulse');
+        });
+    </script>
+</body>
+</html>
